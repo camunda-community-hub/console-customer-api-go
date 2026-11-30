@@ -50,12 +50,15 @@
             "type": "string"
           },
           "entityAttribute": {
+            "nullable": true,
             "type": "string"
           },
           "entityAttributeValueFrom": {
+            "nullable": true,
             "type": "string"
           },
           "entityAttributeValueTo": {
+            "nullable": true,
             "type": "string"
           },
           "entityId": {
@@ -65,9 +68,11 @@
             "type": "string"
           },
           "parentEntity": {
+            "nullable": true,
             "type": "string"
           },
           "parentEntityId": {
+            "nullable": true,
             "type": "string"
           },
           "service": {
@@ -190,9 +195,11 @@
         "properties": {
           "created": {
             "format": "date-time",
+            "nullable": true,
             "type": "string"
           },
           "createdBy": {
+            "nullable": true,
             "type": "string"
           },
           "createdByName": {
@@ -200,9 +207,7 @@
           },
           "lastUsed": {
             "format": "date-time",
-            "type": "string"
-          },
-          "name": {
+            "nullable": true,
             "type": "string"
           },
           "username": {
@@ -214,12 +219,9 @@
         },
         "required": [
           "uuid",
-          "name",
           "username",
           "created",
-          "lastUsed",
-          "createdBy",
-          "createdByName"
+          "createdBy"
         ],
         "type": "object"
       },
@@ -312,16 +314,23 @@
           },
           "description": {
             "description": "Optional description for the cluster (max 150 characters).",
+            "nullable": true,
             "type": "string"
           },
           "encryption": {
-            "description": "Encryption configuration for the cluster.\n\n`type` matches what was selected at create-time (Software / Hardware /\nProvider / External). `primaryKeyArn` / `secondaryKeyArn` are populated\nonly for `External` (BYOK) clusters once keys have been configured via\n`PUT /clusters/{clusterUuid}/encryption`. `status` is only present when\n`type` is `External` and reflects the operator reconciliation state —\npoll for `Ready` to confirm BYOK is active.",
+            "description": "Encryption configuration for the cluster.\n\n`type` matches what was selected at create-time (Software / Hardware /\nProvider / External). `primaryKeyArn` / `secondaryKeyArn` are populated\nonly for `External` (BYOK) clusters once keys have been configured via\n`PUT /clusters/{clusterUuid}/encryption`. `status` is only present when\n`type` is `External` and reflects the operator reconciliation state —\npoll for `Ready` to confirm BYOK is active.\n\n`primaryKeyStatus` / `secondaryKeyStatus` are the status of each key and\nevery grant on it, with the reason when Camunda cannot use the key. They\nare present only for `External` clusters, once the cluster reports them.\n`secondaryKeyStatus` is present only when `secondaryKeyArn` is.",
             "properties": {
               "primaryKeyArn": {
                 "type": "string"
               },
+              "primaryKeyStatus": {
+                "$ref": "#/components/schemas/EncryptionKeyStatus"
+              },
               "secondaryKeyArn": {
                 "type": "string"
+              },
+              "secondaryKeyStatus": {
+                "$ref": "#/components/schemas/EncryptionKeyStatus"
               },
               "status": {
                 "$ref": "#/components/schemas/EncryptionStatus"
@@ -368,6 +377,7 @@
               ],
               "type": "object"
             },
+            "nullable": true,
             "type": "array"
           },
           "ipwhitelist": {
@@ -387,6 +397,7 @@
               ],
               "type": "object"
             },
+            "nullable": true,
             "type": "array"
           },
           "labels": {
@@ -458,7 +469,6 @@
               }
             },
             "required": [
-              "name",
               "uuid"
             ],
             "type": "object"
@@ -599,49 +609,53 @@
         "description": "Used to create a cluster through this API. All necessary values can be retrieved from the <pre>/clusters/parameters</pre> endpoint.",
         "properties": {
           "autoUpdate": {
-            "description": "If set to false, no automatic updates will be performed on your cluster.",
+            "description": "Default is true. If you send false, your cluster gets no automatic updates. This setting has an effect only on the Stable channel.",
             "type": "boolean"
           },
           "backupRegionId": {
-            "description": "The backup region to choose. Only available if the Sales Plan supports this. (Enterprise)",
+            "description": "The backup region. Send the `uuid` of an entry of `backups` of the selected region. Only if your plan includes backups.",
             "type": "string"
           },
           "channelId": {
-            "description": "The channel (software spec) to use.",
+            "description": "The channel (software spec). Send the `uuid` of an entry of `channels`.",
             "type": "string"
           },
           "description": {
-            "description": "Optional description for the cluster (max 150 characters).",
+            "description": "Optional description for the cluster. Maximum 150 characters.",
             "type": "string"
           },
           "encryption": {
             "$ref": "#/components/schemas/ClusterEncryptionKey",
-            "description": "Optional encryption key, defaults to 'Provider'."
+            "description": "Optional encryption key. Allowed values are `Provider`, `Software`, `Hardware` and `External`. Default is `Provider`. `Software`, `Hardware` and `External` need an Enterprise organization. If not, the request fails with HTTP 403. `External` (bring your own key) also needs an AWS region."
           },
           "generationId": {
-            "description": "The generation (software version) to use.",
+            "description": "The generation (software version). Send the `uuid` of an entry of `allowedGenerations` of the selected channel. The `defaultGeneration` of the channel is the default choice.",
             "type": "string"
           },
           "hardwarePackages": {
-            "description": "Optional number uf hardware packages, defaults to 1. Only availabe on request and for Advanced offering cluster types.",
+            "description": "Optional number of hardware packages. Default is 1. A higher number is only available on request and for plan types that support hardware packages.",
             "format": "double",
             "type": "number"
           },
+          "identityBackendChecksEnabled": {
+            "description": "Optional. Default is false. If you send true, the cluster uses Identity Based Authorizations.",
+            "type": "boolean"
+          },
           "name": {
-            "description": "The name of your new cluster.",
+            "description": "The name of your new cluster. Maximum 50 characters.",
             "type": "string"
           },
           "planTypeId": {
-            "description": "The planType (hardware spec) to use.",
+            "description": "The plan type (hardware spec). Send the `uuid` of an entry of `clusterPlanTypes`.",
             "type": "string"
           },
           "regionId": {
-            "description": "The data center to use.",
+            "description": "The data center. Send the `uuid` of an entry of `regions`.",
             "type": "string"
           },
           "stageLabel": {
             "$ref": "#/components/schemas/CamundaClusterStage",
-            "description": "Optional stage label."
+            "description": "Optional stage label. Allowed values are `dev`, `test`, `stage` and `prod`. Other values cause HTTP 400."
           }
         },
         "required": [
@@ -756,16 +770,274 @@
         ],
         "type": "object"
       },
+      "EncryptionKeyStatus": {
+        "additionalProperties": false,
+        "description": "The status of one external encryption key and every grant on it, as the\noperator reports it.",
+        "properties": {
+          "lastTransitionTime": {
+            "description": "When the reason last changed, in ISO 8601.",
+            "type": "string"
+          },
+          "message": {
+            "description": "The detail of the reason, for example the request that AWS KMS denied.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the key is or is not usable. Only `Ready` means that Camunda can use\nthe key and every grant on it. `KeyAccessDenied`, `KeyNotUsable` and\n`KeyNotEnabled` need an action on the key in AWS KMS. `Pending`,\n`ProviderUnavailable` and `InternalError` clear without an action. The\nreason can be a value that is not named here.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "message"
+        ],
+        "type": "object"
+      },
       "EncryptionStatus": {
         "enum": [
           "Ready",
           "ProviderError",
           "ExternalEncryptionKeyNotReady",
           "ExternalEncryptionKeyNotSupplied",
+          "ExternalEncryptionKeyGrantNotReady",
           "CreationError",
           "EncryptedStorageNotReady"
         ],
         "type": "string"
+      },
+      "ExternalIdp": {
+        "additionalProperties": false,
+        "properties": {
+          "additionalJwkSetUris": {
+            "description": "More https JWKS endpoints of the provider. At most 10.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "audiences": {
+            "description": "Accepted token audiences. At most 20.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientIdClaim": {
+            "type": "string"
+          },
+          "clientName": {
+            "description": "The display name of the provider on the login page.",
+            "type": "string"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/ExternalIdpCredential",
+            "description": "Absent when the stored provider has no secret date."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "issuerUri": {
+            "description": "The issuer URL. An absolute https URL that serves\n`/.well-known/openid-configuration`.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "preferUsernameClaim": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "enum": [
+              "oidc"
+            ],
+            "nullable": false,
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "usernameClaim": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientName",
+          "issuerUri",
+          "clientId",
+          "name",
+          "protocol",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "ExternalIdpCredential": {
+        "additionalProperties": false,
+        "description": "The stored credential. The secret itself is never returned.",
+        "properties": {
+          "type": {
+            "enum": [
+              "client_secret"
+            ],
+            "nullable": false,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When the secret was last written.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ExternalIdpCredentialInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clientSecret": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "client_secret"
+            ],
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "clientSecret"
+        ],
+        "type": "object"
+      },
+      "ExternalIdpPatchBody": {
+        "additionalProperties": false,
+        "description": "Each field given replaces the stored one. An array replaces the whole\narray. No text field may contain `${` or `$(`: the API answers 400.",
+        "properties": {
+          "additionalJwkSetUris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "audiences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientIdClaim": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "issuerUri": {
+            "type": "string"
+          },
+          "preferUsernameClaim": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "enum": [
+              "oidc"
+            ],
+            "nullable": false,
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "usernameClaim": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExternalIdpPutBody": {
+        "additionalProperties": false,
+        "description": "No text field may contain `${` or `$(`: the API answers 400.",
+        "properties": {
+          "additionalJwkSetUris": {
+            "description": "More https JWKS endpoints of the provider. At most 10.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "audiences": {
+            "description": "Accepted token audiences. At most 20.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientIdClaim": {
+            "type": "string"
+          },
+          "clientName": {
+            "description": "The display name of the provider on the login page.",
+            "type": "string"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/ExternalIdpCredentialInput",
+            "description": "Written before the provider is saved. Without it, the stored secret\nstays."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "issuerUri": {
+            "description": "The issuer URL. An absolute https URL that serves\n`/.well-known/openid-configuration`.",
+            "type": "string"
+          },
+          "preferUsernameClaim": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "enum": [
+              "oidc"
+            ],
+            "nullable": false,
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "usernameClaim": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientName",
+          "issuerUri",
+          "clientId",
+          "protocol",
+          "enabled"
+        ],
+        "type": "object"
       },
       "FailoverResult": {
         "additionalProperties": false,
@@ -1461,7 +1733,7 @@
             "type": "string"
           },
           "numberOfAllocatedHwPackages": {
-            "description": "Optional number uf hardware packages, defaults to 1. Only availabe on request and for Advanced offering cluster types.",
+            "description": "Optional number of hardware packages, defaults to 1. Only available on request and for Advanced offering cluster types.",
             "format": "double",
             "type": "number"
           },
@@ -1612,19 +1884,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateClusterBody"
-                  },
-                  {
-                    "properties": {
-                      "identityBackendChecksEnabled": {
-                        "type": "boolean"
-                      }
-                    },
-                    "type": "object"
-                  }
-                ]
+                "$ref": "#/components/schemas/CreateClusterBody"
               }
             }
           },
@@ -1930,7 +2190,7 @@
         ]
       },
       "put": {
-        "description": "Creates or replaces the backup schedule of your Camunda cluster, so backups\nare taken automatically instead of on demand. A cluster has at most one\nschedule: an existing one is replaced rather than added to. Scheduled\nbackups are retained separately from manual ones — once the retention limit\nis reached, the oldest scheduled backup is removed.",
+        "description": "Creates or replaces the backup schedule of your Camunda cluster, so backups\nare taken automatically instead of on demand. The existing schedule is\nreplaced rather than a second one added. Scheduled backups are retained\nseparately from manual ones — once the retention limit is reached, the\noldest scheduled backup is removed.",
         "operationId": "UpdateSchedule",
         "parameters": [
           {
@@ -2342,6 +2602,320 @@
           },
           "409": {
             "description": "Cluster is not configured for external encryption"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/clusters/{clusterUuid}/external-idps": {
+      "get": {
+        "description": "Lists the external identity providers of a cluster. A cluster has at\nmost one.",
+        "operationId": "ListExternalIdps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExternalIdp"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/clusters/{clusterUuid}/external-idps/{name}": {
+      "delete": {
+        "description": "Deletes an external identity provider: its settings, its entry on the\ncluster and its client secret.",
+        "operationId": "DeleteExternalIdp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster or provider not found"
+          },
+          "409": {
+            "description": "A restore is in progress, or another change of the provider is running"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "description": "Gets an external identity provider. The client secret is never returned.",
+        "operationId": "GetExternalIdp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalIdp"
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster or provider not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "Changes fields of an external identity provider. A field that is not given\nkeeps its value. An array replaces the whole array. A change to `enabled`\nalone does not run the issuer discovery check. To enable the provider, a\nsecret must be stored.",
+        "operationId": "PatchExternalIdp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalIdpPatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalIdp"
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "400": {
+            "description": "Invalid body, the issuer discovery check failed, the cluster generation is too old, App Integrations is on, or the provider would be enabled with no secret"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster or provider not found"
+          },
+          "409": {
+            "description": "A restore is in progress, or another change of the provider is running"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "description": "Creates or replaces the external identity provider of a cluster. A cluster\nhas at most one provider. When `credential` is given, the secret is written\nfirst and the provider is saved after. To enable the provider, a secret\nmust be stored, or `credential` must be given.",
+        "operationId": "PutExternalIdp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalIdpPutBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalIdp"
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "400": {
+            "description": "Invalid body or name, the issuer discovery check failed, the cluster generation is too old, App Integrations is on, or the provider would be enabled with no secret"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster not found"
+          },
+          "409": {
+            "description": "The cluster has a provider with another name, a restore is in progress, or another change of the provider is running"
+          },
+          "412": {
+            "description": "The secret store of the cluster is not ready"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/clusters/{clusterUuid}/external-idps/{name}/credential": {
+      "put": {
+        "description": "Replaces the client secret of an external identity provider. The cluster\nrestarts its pods to read the new secret.",
+        "operationId": "PutExternalIdpCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clusterUuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalIdpCredentialInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Invalid credential"
+          },
+          "403": {
+            "description": "The cluster is not yours, or the API client does not have the scope of the route"
+          },
+          "404": {
+            "description": "Cluster or provider not found"
+          },
+          "409": {
+            "description": "A restore is in progress, or another change of the provider is running"
+          },
+          "412": {
+            "description": "The secret store of the cluster is not ready"
           }
         },
         "security": [
@@ -3051,7 +3625,7 @@
             "description": "Cluster not found"
           },
           "409": {
-            "description": "Secure Connectivity not activated"
+            "description": "An activation or deactivation runs for this cluster"
           }
         },
         "security": [

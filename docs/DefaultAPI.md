@@ -16,6 +16,7 @@ Method | HTTP request | Description
 [**DeleteBackup**](DefaultAPI.md#DeleteBackup) | **Delete** /clusters/{clusterUuid}/backups/{backupId} | 
 [**DeleteClient**](DefaultAPI.md#DeleteClient) | **Delete** /clusters/{clusterUuid}/clients/{clientId} | 
 [**DeleteCluster**](DefaultAPI.md#DeleteCluster) | **Delete** /clusters/{clusterUuid} | 
+[**DeleteExternalIdp**](DefaultAPI.md#DeleteExternalIdp) | **Delete** /clusters/{clusterUuid}/external-idps/{name} | 
 [**DeleteMember**](DefaultAPI.md#DeleteMember) | **Delete** /members/{email} | 
 [**DeleteMonitoringClient**](DefaultAPI.md#DeleteMonitoringClient) | **Delete** /clusters/{clusterUuid}/monitoring/clients/{clientUuid} | 
 [**DeleteSchedule**](DefaultAPI.md#DeleteSchedule) | **Delete** /clusters/{clusterUuid}/backups/schedule | 
@@ -26,6 +27,7 @@ Method | HTTP request | Description
 [**GetCluster**](DefaultAPI.md#GetCluster) | **Get** /clusters/{clusterUuid} | 
 [**GetClusters**](DefaultAPI.md#GetClusters) | **Get** /clusters | 
 [**GetCsv**](DefaultAPI.md#GetCsv) | **Get** /activity/csv | 
+[**GetExternalIdp**](DefaultAPI.md#GetExternalIdp) | **Get** /clusters/{clusterUuid}/external-idps/{name} | 
 [**GetJson**](DefaultAPI.md#GetJson) | **Get** /activity/json | 
 [**GetMembers**](DefaultAPI.md#GetMembers) | **Get** /members | 
 [**GetMeta**](DefaultAPI.md#GetMeta) | **Get** /meta/ip-ranges | 
@@ -35,6 +37,10 @@ Method | HTTP request | Description
 [**GetSchedule**](DefaultAPI.md#GetSchedule) | **Get** /clusters/{clusterUuid}/backups/schedule | 
 [**GetSecrets**](DefaultAPI.md#GetSecrets) | **Get** /clusters/{clusterUuid}/secrets | 
 [**GetSecureConnectivityStatus**](DefaultAPI.md#GetSecureConnectivityStatus) | **Get** /clusters/{clusterUuid}/secure-connectivity | 
+[**ListExternalIdps**](DefaultAPI.md#ListExternalIdps) | **Get** /clusters/{clusterUuid}/external-idps | 
+[**PatchExternalIdp**](DefaultAPI.md#PatchExternalIdp) | **Patch** /clusters/{clusterUuid}/external-idps/{name} | 
+[**PutExternalIdp**](DefaultAPI.md#PutExternalIdp) | **Put** /clusters/{clusterUuid}/external-idps/{name} | 
+[**PutExternalIdpCredential**](DefaultAPI.md#PutExternalIdpCredential) | **Put** /clusters/{clusterUuid}/external-idps/{name}/credential | 
 [**RestoreFromBackup**](DefaultAPI.md#RestoreFromBackup) | **Post** /clusters/{clusterUuid}/backups/{backupId}/restore | 
 [**RotateMonitoringClientPassword**](DefaultAPI.md#RotateMonitoringClientPassword) | **Post** /clusters/{clusterUuid}/monitoring/clients/{clientUuid}/rotate | 
 [**TriggerFailover**](DefaultAPI.md#TriggerFailover) | **Post** /clusters/{clusterUuid}/failover | 
@@ -330,7 +336,7 @@ Name | Type | Description  | Notes
 
 ## CreateCluster
 
-> CreateCluster200Response CreateCluster(ctx).CreateClusterRequest(createClusterRequest).Execute()
+> CreateCluster200Response CreateCluster(ctx).CreateClusterBody(createClusterBody).Execute()
 
 
 
@@ -347,11 +353,11 @@ import (
 )
 
 func main() {
-	createClusterRequest := *openapiclient.NewCreateClusterRequest("ChannelId_example", "GenerationId_example", "Name_example", "PlanTypeId_example", "RegionId_example") // CreateClusterRequest | 
+	createClusterBody := *openapiclient.NewCreateClusterBody("ChannelId_example", "GenerationId_example", "Name_example", "PlanTypeId_example", "RegionId_example") // CreateClusterBody | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DefaultAPI.CreateCluster(context.Background()).CreateClusterRequest(createClusterRequest).Execute()
+	resp, r, err := apiClient.DefaultAPI.CreateCluster(context.Background()).CreateClusterBody(createClusterBody).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.CreateCluster``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -372,7 +378,7 @@ Other parameters are passed through a pointer to a apiCreateClusterRequest struc
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **createClusterRequest** | [**CreateClusterRequest**](CreateClusterRequest.md) |  | 
+ **createClusterBody** | [**CreateClusterBody**](CreateClusterBody.md) |  | 
 
 ### Return type
 
@@ -862,6 +868,77 @@ Other parameters are passed through a pointer to a apiDeleteClusterRequest struc
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DeleteExternalIdp
+
+> DeleteExternalIdp(ctx, clusterUuid, name).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+	name := "name_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.DefaultAPI.DeleteExternalIdp(context.Background(), clusterUuid, name).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.DeleteExternalIdp``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+**name** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteExternalIdpRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
 
 
 ### Return type
@@ -1551,6 +1628,79 @@ Other parameters are passed through a pointer to a apiGetCsvRequest struct via t
 [[Back to README]](../README.md)
 
 
+## GetExternalIdp
+
+> ExternalIdp GetExternalIdp(ctx, clusterUuid, name).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+	name := "name_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.GetExternalIdp(context.Background(), clusterUuid, name).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.GetExternalIdp``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetExternalIdp`: ExternalIdp
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.GetExternalIdp`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+**name** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetExternalIdpRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**ExternalIdp**](ExternalIdp.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetJson
 
 > []AuditDto GetJson(ctx).Execute()
@@ -2136,6 +2286,299 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListExternalIdps
+
+> []ExternalIdp ListExternalIdps(ctx, clusterUuid).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.ListExternalIdps(context.Background(), clusterUuid).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.ListExternalIdps``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListExternalIdps`: []ExternalIdp
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.ListExternalIdps`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListExternalIdpsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**[]ExternalIdp**](ExternalIdp.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PatchExternalIdp
+
+> ExternalIdp PatchExternalIdp(ctx, clusterUuid, name).ExternalIdpPatchBody(externalIdpPatchBody).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+	name := "name_example" // string | 
+	externalIdpPatchBody := *openapiclient.NewExternalIdpPatchBody() // ExternalIdpPatchBody | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.PatchExternalIdp(context.Background(), clusterUuid, name).ExternalIdpPatchBody(externalIdpPatchBody).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.PatchExternalIdp``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PatchExternalIdp`: ExternalIdp
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.PatchExternalIdp`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+**name** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPatchExternalIdpRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **externalIdpPatchBody** | [**ExternalIdpPatchBody**](ExternalIdpPatchBody.md) |  | 
+
+### Return type
+
+[**ExternalIdp**](ExternalIdp.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutExternalIdp
+
+> ExternalIdp PutExternalIdp(ctx, clusterUuid, name).ExternalIdpPutBody(externalIdpPutBody).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+	name := "name_example" // string | 
+	externalIdpPutBody := *openapiclient.NewExternalIdpPutBody("ClientId_example", "ClientName_example", false, "IssuerUri_example", "Protocol_example") // ExternalIdpPutBody | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DefaultAPI.PutExternalIdp(context.Background(), clusterUuid, name).ExternalIdpPutBody(externalIdpPutBody).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.PutExternalIdp``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PutExternalIdp`: ExternalIdp
+	fmt.Fprintf(os.Stdout, "Response from `DefaultAPI.PutExternalIdp`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+**name** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutExternalIdpRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **externalIdpPutBody** | [**ExternalIdpPutBody**](ExternalIdpPutBody.md) |  | 
+
+### Return type
+
+[**ExternalIdp**](ExternalIdp.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutExternalIdpCredential
+
+> PutExternalIdpCredential(ctx, clusterUuid, name).ExternalIdpCredentialInput(externalIdpCredentialInput).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/camunda-community-hub/console-customer-api-go"
+)
+
+func main() {
+	clusterUuid := "clusterUuid_example" // string | 
+	name := "name_example" // string | 
+	externalIdpCredentialInput := *openapiclient.NewExternalIdpCredentialInput("ClientSecret_example", "Type_example") // ExternalIdpCredentialInput | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.DefaultAPI.PutExternalIdpCredential(context.Background(), clusterUuid, name).ExternalIdpCredentialInput(externalIdpCredentialInput).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DefaultAPI.PutExternalIdpCredential``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**clusterUuid** | **string** |  | 
+**name** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutExternalIdpCredentialRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **externalIdpCredentialInput** | [**ExternalIdpCredentialInput**](ExternalIdpCredentialInput.md) |  | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: Not defined
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
