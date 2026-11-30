@@ -59,11 +59,9 @@ jobs:
             ${{ steps.changes.outputs.summary }}
 
             If a spec correction test fails, upstream fixed that defect: delete the correction from `openapi-normalize.jq`, or remove the stale entry from `required-baseline.json`.
-          assignees: |
-            multani
+          assignees: |-
             sijoma
-          reviewers: |
-            multani
+          reviewers: |-
             sijoma
 
       # Events from GITHUB_TOKEN don't start workflows, so the PR would get no CI.
