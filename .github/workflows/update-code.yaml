@@ -53,17 +53,13 @@ jobs:
           branch: update-client
           delete-branch: true
           title: Update auto-generated client
-          body: |
+          body: |-
             The upstream OpenAPI spec has changed. This regenerates the client from it.
 
             ${{ steps.changes.outputs.summary }}
 
             If a spec correction test fails, upstream fixed that defect: delete the correction from `openapi-normalize.jq`, or remove the stale entry from `required-baseline.json`.
-          assignees: |
-            multani
-            sijoma
-          reviewers: |
-            multani
+          assignees: |-
             sijoma
 
       # Events from GITHUB_TOKEN don't start workflows, so the PR would get no CI.
