@@ -435,13 +435,13 @@ func (a *DefaultAPIService) CreateClientExecute(r ApiCreateClientRequest) (*Crea
 }
 
 type ApiCreateClusterRequest struct {
-	ctx                  context.Context
-	ApiService           *DefaultAPIService
-	createClusterRequest *CreateClusterRequest
+	ctx               context.Context
+	ApiService        *DefaultAPIService
+	createClusterBody *CreateClusterBody
 }
 
-func (r ApiCreateClusterRequest) CreateClusterRequest(createClusterRequest CreateClusterRequest) ApiCreateClusterRequest {
-	r.createClusterRequest = &createClusterRequest
+func (r ApiCreateClusterRequest) CreateClusterBody(createClusterBody CreateClusterBody) ApiCreateClusterRequest {
+	r.createClusterBody = &createClusterBody
 	return r
 }
 
@@ -483,8 +483,8 @@ func (a *DefaultAPIService) CreateClusterExecute(r ApiCreateClusterRequest) (*Cr
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.createClusterRequest == nil {
-		return localVarReturnValue, nil, reportError("createClusterRequest is required and must be specified")
+	if r.createClusterBody == nil {
+		return localVarReturnValue, nil, reportError("createClusterBody is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -505,7 +505,7 @@ func (a *DefaultAPIService) CreateClusterExecute(r ApiCreateClusterRequest) (*Cr
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.createClusterRequest
+	localVarPostBody = r.createClusterBody
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -1191,6 +1191,103 @@ func (a *DefaultAPIService) DeleteClusterExecute(r ApiDeleteClusterRequest) (*ht
 
 	localVarPath := localBasePath + "/clusters/{clusterUuid}"
 	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type ApiDeleteExternalIdpRequest struct {
+	ctx         context.Context
+	ApiService  *DefaultAPIService
+	clusterUuid string
+	name        string
+}
+
+func (r ApiDeleteExternalIdpRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteExternalIdpExecute(r)
+}
+
+/*
+DeleteExternalIdp Method for DeleteExternalIdp
+
+Deletes an external identity provider: its settings, its entry on the
+cluster and its client secret.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@param name
+	@return ApiDeleteExternalIdpRequest
+*/
+func (a *DefaultAPIService) DeleteExternalIdp(ctx context.Context, clusterUuid string, name string) ApiDeleteExternalIdpRequest {
+	return ApiDeleteExternalIdpRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+		name:        name,
+	}
+}
+
+// Execute executes the request
+func (a *DefaultAPIService) DeleteExternalIdpExecute(r ApiDeleteExternalIdpRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodDelete
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.DeleteExternalIdp")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -2229,6 +2326,114 @@ func (a *DefaultAPIService) GetCsvExecute(r ApiGetCsvRequest) (string, *http.Res
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetExternalIdpRequest struct {
+	ctx         context.Context
+	ApiService  *DefaultAPIService
+	clusterUuid string
+	name        string
+}
+
+func (r ApiGetExternalIdpRequest) Execute() (*ExternalIdp, *http.Response, error) {
+	return r.ApiService.GetExternalIdpExecute(r)
+}
+
+/*
+GetExternalIdp Method for GetExternalIdp
+
+Gets an external identity provider. The client secret is never returned.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@param name
+	@return ApiGetExternalIdpRequest
+*/
+func (a *DefaultAPIService) GetExternalIdp(ctx context.Context, clusterUuid string, name string) ApiGetExternalIdpRequest {
+	return ApiGetExternalIdpRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+		name:        name,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ExternalIdp
+func (a *DefaultAPIService) GetExternalIdpExecute(r ApiGetExternalIdpRequest) (*ExternalIdp, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ExternalIdp
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.GetExternalIdp")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetJsonRequest struct {
 	ctx        context.Context
 	ApiService *DefaultAPIService
@@ -3150,6 +3355,463 @@ func (a *DefaultAPIService) GetSecureConnectivityStatusExecute(r ApiGetSecureCon
 	}
 
 	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListExternalIdpsRequest struct {
+	ctx         context.Context
+	ApiService  *DefaultAPIService
+	clusterUuid string
+}
+
+func (r ApiListExternalIdpsRequest) Execute() ([]ExternalIdp, *http.Response, error) {
+	return r.ApiService.ListExternalIdpsExecute(r)
+}
+
+/*
+ListExternalIdps Method for ListExternalIdps
+
+Lists the external identity providers of a cluster. A cluster has at
+most one.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@return ApiListExternalIdpsRequest
+*/
+func (a *DefaultAPIService) ListExternalIdps(ctx context.Context, clusterUuid string) ApiListExternalIdpsRequest {
+	return ApiListExternalIdpsRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+	}
+}
+
+// Execute executes the request
+//
+//	@return []ExternalIdp
+func (a *DefaultAPIService) ListExternalIdpsExecute(r ApiListExternalIdpsRequest) ([]ExternalIdp, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue []ExternalIdp
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.ListExternalIdps")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPatchExternalIdpRequest struct {
+	ctx                  context.Context
+	ApiService           *DefaultAPIService
+	clusterUuid          string
+	name                 string
+	externalIdpPatchBody *ExternalIdpPatchBody
+}
+
+func (r ApiPatchExternalIdpRequest) ExternalIdpPatchBody(externalIdpPatchBody ExternalIdpPatchBody) ApiPatchExternalIdpRequest {
+	r.externalIdpPatchBody = &externalIdpPatchBody
+	return r
+}
+
+func (r ApiPatchExternalIdpRequest) Execute() (*ExternalIdp, *http.Response, error) {
+	return r.ApiService.PatchExternalIdpExecute(r)
+}
+
+/*
+PatchExternalIdp Method for PatchExternalIdp
+
+Changes fields of an external identity provider. A field that is not given
+keeps its value. An array replaces the whole array. A change to `enabled`
+alone does not run the issuer discovery check. To enable the provider, a
+secret must be stored.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@param name
+	@return ApiPatchExternalIdpRequest
+*/
+func (a *DefaultAPIService) PatchExternalIdp(ctx context.Context, clusterUuid string, name string) ApiPatchExternalIdpRequest {
+	return ApiPatchExternalIdpRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+		name:        name,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ExternalIdp
+func (a *DefaultAPIService) PatchExternalIdpExecute(r ApiPatchExternalIdpRequest) (*ExternalIdp, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPatch
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ExternalIdp
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.PatchExternalIdp")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.externalIdpPatchBody == nil {
+		return localVarReturnValue, nil, reportError("externalIdpPatchBody is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.externalIdpPatchBody
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutExternalIdpRequest struct {
+	ctx                context.Context
+	ApiService         *DefaultAPIService
+	clusterUuid        string
+	name               string
+	externalIdpPutBody *ExternalIdpPutBody
+}
+
+func (r ApiPutExternalIdpRequest) ExternalIdpPutBody(externalIdpPutBody ExternalIdpPutBody) ApiPutExternalIdpRequest {
+	r.externalIdpPutBody = &externalIdpPutBody
+	return r
+}
+
+func (r ApiPutExternalIdpRequest) Execute() (*ExternalIdp, *http.Response, error) {
+	return r.ApiService.PutExternalIdpExecute(r)
+}
+
+/*
+PutExternalIdp Method for PutExternalIdp
+
+Creates or replaces the external identity provider of a cluster. A cluster
+has at most one provider. When `credential` is given, the secret is written
+first and the provider is saved after. To enable the provider, a secret
+must be stored, or `credential` must be given.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@param name
+	@return ApiPutExternalIdpRequest
+*/
+func (a *DefaultAPIService) PutExternalIdp(ctx context.Context, clusterUuid string, name string) ApiPutExternalIdpRequest {
+	return ApiPutExternalIdpRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+		name:        name,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ExternalIdp
+func (a *DefaultAPIService) PutExternalIdpExecute(r ApiPutExternalIdpRequest) (*ExternalIdp, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPut
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ExternalIdp
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.PutExternalIdp")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps/{name}"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.externalIdpPutBody == nil {
+		return localVarReturnValue, nil, reportError("externalIdpPutBody is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.externalIdpPutBody
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutExternalIdpCredentialRequest struct {
+	ctx                        context.Context
+	ApiService                 *DefaultAPIService
+	clusterUuid                string
+	name                       string
+	externalIdpCredentialInput *ExternalIdpCredentialInput
+}
+
+func (r ApiPutExternalIdpCredentialRequest) ExternalIdpCredentialInput(externalIdpCredentialInput ExternalIdpCredentialInput) ApiPutExternalIdpCredentialRequest {
+	r.externalIdpCredentialInput = &externalIdpCredentialInput
+	return r
+}
+
+func (r ApiPutExternalIdpCredentialRequest) Execute() (*http.Response, error) {
+	return r.ApiService.PutExternalIdpCredentialExecute(r)
+}
+
+/*
+PutExternalIdpCredential Method for PutExternalIdpCredential
+
+Replaces the client secret of an external identity provider. The cluster
+restarts its pods to read the new secret.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param clusterUuid
+	@param name
+	@return ApiPutExternalIdpCredentialRequest
+*/
+func (a *DefaultAPIService) PutExternalIdpCredential(ctx context.Context, clusterUuid string, name string) ApiPutExternalIdpCredentialRequest {
+	return ApiPutExternalIdpCredentialRequest{
+		ApiService:  a,
+		ctx:         ctx,
+		clusterUuid: clusterUuid,
+		name:        name,
+	}
+}
+
+// Execute executes the request
+func (a *DefaultAPIService) PutExternalIdpCredentialExecute(r ApiPutExternalIdpCredentialRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPut
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DefaultAPIService.PutExternalIdpCredential")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{clusterUuid}/external-idps/{name}/credential"
+	localVarPath = strings.Replace(localVarPath, "{"+"clusterUuid"+"}", url.PathEscape(parameterValueToString(r.clusterUuid, "clusterUuid")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"name"+"}", url.PathEscape(parameterValueToString(r.name, "name")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.externalIdpCredentialInput == nil {
+		return nil, reportError("externalIdpCredentialInput is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.externalIdpCredentialInput
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
 }
 
 type ApiRestoreFromBackupRequest struct {
@@ -4108,10 +4770,10 @@ func (r ApiUpdateScheduleRequest) Execute() (*BackupScheduleDto, *http.Response,
 UpdateSchedule Method for UpdateSchedule
 
 Creates or replaces the backup schedule of your Camunda cluster, so backups
-are taken automatically instead of on demand. A cluster has at most one
-schedule: an existing one is replaced rather than added to. Scheduled
-backups are retained separately from manual ones — once the retention limit
-is reached, the oldest scheduled backup is removed.
+are taken automatically instead of on demand. The existing schedule is
+replaced rather than a second one added. Scheduled backups are retained
+separately from manual ones — once the retention limit is reached, the
+oldest scheduled backup is removed.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param clusterUuid
